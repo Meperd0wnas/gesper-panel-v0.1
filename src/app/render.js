@@ -63,6 +63,12 @@ export function programas() {
 export function pintaEstado() {
   var estado = state.estado;
   if (!estado) { $("s-estado").innerHTML = errBox("Todavía no se ha leído el libro."); return; }
+  // Libro de activación del instalador, o cualquier otro: sin estas hojas las alertas de abajo serían falsas.
+  if (state.hojasLibro.indexOf(H.ALT) < 0 && state.hojasLibro.indexOf(H.PAR) < 0) {
+    $("s-estado").innerHTML = '<div class="card accent"><h4>Este libro no es un modelo GESPER</h4>' +
+      '<p>El panel está funcionando. Abre tu libro GESPER (.xlsm) y, en esa ventana, pulsa <b>Panel GESPER</b> en la ficha Inicio.</p></div>';
+    return;
+  }
 
   var h = "";
   h += '<div class="idc"><div class="co">' + esc(estado.empresa || "Caso sin identificar") + '</div><div class="mt">';

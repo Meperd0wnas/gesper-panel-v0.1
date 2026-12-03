@@ -8,8 +8,9 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import zlib from "node:zlib";
 import {
-  manifiestoProduccion, normalizarUrlBase, rellenarPlantilla, aCrlf, crc32, crearZip
+  manifiestoProduccion, normalizarUrlBase, rellenarPlantilla, aCrlf, crc32, crearZip, libroActivacion
 } from "../scripts/publicacion.js";
+import { leerXlsx } from "../src/utils/xlsx.js";
 
 const XML_DEV = fs.readFileSync(new URL("../manifest.xml", import.meta.url), "utf8");
 const PKG = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"));
@@ -117,8 +118,8 @@ test("aCrlf deja todos los saltos de línea como CRLF, sin duplicar los que ya l
 });
 
 test("las plantillas del instalador solo usan claves conocidas y los .cmd son ASCII", () => {
-  const valores = { ID: ID, VERSION: "0.1.0", URL: URL_BASE, ZIP: "x.zip" };
-  for (const nombre of ["Instalar Panel GESPER.cmd", "Desinstalar Panel GESPER.cmd", "LEEME.txt", "index.html"]) {
+  const valores = { ID: ID, VERSION: "0.1.0", URL: URL_BASE, ZIP: "x.zip", ACTIVACION: "Activar.xlsx", LOGO: "data:image/png;base64,AA==" };
+  for (const nombre of ["Instalar Panel GESPER.cmd", "Desinstalar Panel GESPER.cmd", "manual.html", "index.html"]) {
     const texto = fs.readFileSync(new URL("../instalador/" + nombre, import.meta.url), "utf8");
     const lleno = rellenarPlantilla(texto, valores);
     assert.doesNotMatch(lleno, /\{\{/, nombre);
@@ -127,6 +128,13 @@ test("las plantillas del instalador solo usan claves conocidas y los .cmd son AS
       assert.match(lleno, new RegExp('set "ID=' + ID + '"'), nombre);
     }
   }
+});
+
+test("el manual no depende de otros archivos, porque viaja dentro del ZIP", () => {
+  const manual = fs.readFileSync(new URL("../instalador/manual.html", import.meta.url), "utf8");
+  assert.doesNotMatch(manual, /<link|<script|url\(/);
+  for (const m of manual.matchAll(/src="([^"]*)"/g)) assert.equal(m[1], "{{LOGO}}");
+  for (const m of manual.matchAll(/href="([^"]*)"/g)) assert.match(m[1], /^(#|\{\{URL\}\})/);
 });
 
 /* ---------- ZIP ---------- */
@@ -176,7 +184,44 @@ test("crearZip produce un ZIP legible, con los datos y CRC correctos", () => {
   assert.deepEqual([...e["x.bin"]], [1, 2, 3]);
 });
 
-test("crearZip rechaza nombres con carpetas y entradas repetidas", () => {
-  assert.throws(() => crearZip([{ nombre: "a/b.txt", datos: "" }]), /no válido/);
+test("crearZip acepta carpetas con «/» y rechaza rutas peligrosas y entradas repetidas", () => {
+  assert.deepEqual(Object.keys(leerZip(crearZip([{ nombre: "xl/_rels/a.xml", datos: "x" }]))), ["xl/_rels/a.xml"]);
+  for (const malo of ["a\\b.txt", "/a.txt", "a//b.txt", "../a.txt", "a/./b.txt", "a/", ""]) {
+    assert.throws(() => crearZip([{ nombre: malo, datos: "" }]), /no válido/, malo);
+  }
   assert.throws(() => crearZip([{ nombre: "a.txt", datos: "" }, { nombre: "A.TXT", datos: "" }]), /repetida/);
+});
+
+/* ---------- Libro de activación ---------- */
+
+test("el libro de activación incrusta el panel con referencia al registro de desarrollador", () => {
+  const e = leerZip(libroActivacion({ id: ID.toLowerCase(), version: "0.1.0", lineas: [] }));
+  const we = e["xl/webextensions/webextension1.xml"].toString("utf8");
+  assert.match(we, new RegExp('<we:reference id="' + ID + '" version="0\\.1\\.0" store="developer" storeType="Registry"/>'));
+  assert.match(we, new RegExp('<we:webextension [^>]*id="\\{' + ID + '\\}"'));
+  // El panel de tareas abierto, apuntando a esa extensión.
+  assert.match(e["xl/webextensions/taskpanes.xml"].toString("utf8"), /visibility="1"[^>]*>\s*<wetp:webextensionref r:id="rId1"\/>/);
+  assert.match(e["xl/webextensions/_rels/taskpanes.xml.rels"].toString("utf8"), /Target="webextension1\.xml"/);
+  assert.match(e["_rels/.rels"].toString("utf8"), /relationships\/webextensiontaskpanes" Target="xl\/webextensions\/taskpanes\.xml"/);
+});
+
+test("cada parte del libro de activación tiene su tipo de contenido", () => {
+  const e = leerZip(libroActivacion({ id: ID, version: "0.1.0" }));
+  const tipos = e["[Content_Types].xml"].toString("utf8");
+  for (const parte of Object.keys(e)) {
+    if (parte === "[Content_Types].xml" || parte.endsWith(".rels")) continue;
+    assert.match(tipos, new RegExp('PartName="/' + parte.replace(/\./g, "\\.") + '"'), parte);
+  }
+});
+
+test("el libro de activación es un .xlsx legible, con el texto escapado", async () => {
+  const libro = libroActivacion({ id: ID, version: "0.1.0", lineas: ["Panel GESPER 0.1.0", "Cierra <sin> guardar & «listo»"] });
+  const x = await leerXlsx(libro, { hojas: ["GESPER"] });
+  assert.deepEqual(x.hojas, ["GESPER"]);
+  assert.equal(x.celdas.GESPER.A1, "Panel GESPER 0.1.0");
+  assert.equal(x.celdas.GESPER.A2, "Cierra <sin> guardar & «listo»");
+});
+
+test("el libro de activación exige un GUID", () => {
+  assert.throws(() => libroActivacion({ id: "gesper", version: "0.1.0" }), /GUID/);
 });

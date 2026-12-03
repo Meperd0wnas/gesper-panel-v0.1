@@ -1,6 +1,6 @@
 # Panel GESPER v0.1 — cómo levantarlo
 
-> **¿Solo vas a usar el panel?** No necesitás nada de esta guía. Entrá a <https://meperd0wnas.github.io/gesper-panel-v0.1/>, descargá el instalador y seguí los cuatro pasos de esa página: sin Node.js, sin certificado y sin ventanas abiertas. Esta guía es para levantar el panel desde el código.
+> **¿Solo vas a usar el panel?** No necesitás nada de esta guía. Entrá a <https://meperd0wnas.github.io/gesper-panel-v0.1/>, descargá el instalador y seguí el manual de esa página: sin Node.js, sin certificado y sin terminal. Esta guía es para levantar el panel desde el código.
 
 Esto es un complemento de Excel de verdad: lee y escribe tu libro. No es una maqueta.
 

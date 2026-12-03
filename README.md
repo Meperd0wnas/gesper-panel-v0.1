@@ -91,7 +91,8 @@ No hay paso de build: es HTML + CSS + JavaScript (módulos ES nativos) servido d
 Los usuarios finales no instalan Node ni el certificado: el panel se publica en GitHub Pages y cada uno lo instala con doble clic.
 
 - **Publicar.** Cada push a `main` corre las pruebas, ejecuta `npm run empaquetar` y publica `dist/sitio` en `https://meperd0wnas.github.io/gesper-panel-v0.1/` (`.github/workflows/publicar-panel.yml`). Solo eso llega al sitio: `src/`, `assets/`, el manifiesto de producción, el instalador y la página de descarga. Requisito, una sola vez: *Settings → Pages → Build and deployment → Source: GitHub Actions*.
-- **Repartir.** Comparte `https://meperd0wnas.github.io/gesper-panel-v0.1/`: tiene el botón para descargar `Panel-GESPER-instalador.zip` y los pasos. El ZIP trae `Instalar Panel GESPER.cmd`, `Desinstalar Panel GESPER.cmd`, el manifiesto y un `LEEME.txt`. El instalador no pide administrador.
+- **Repartir.** Comparte `https://meperd0wnas.github.io/gesper-panel-v0.1/`: tiene el botón para descargar `Panel-GESPER-instalador.zip` y el manual de instalación (`manual.html`). El ZIP trae `Instalar Panel GESPER.cmd`, `Desinstalar Panel GESPER.cmd`, el manifiesto, el libro `Activar Panel GESPER.xlsx` y el mismo manual. El instalador no pide administrador.
+- **Usar.** El botón del panel solo aparece mientras `Activar Panel GESPER.xlsx` está abierto. Cada día, el usuario lo abre con el acceso directo «Panel GESPER» del escritorio, lo deja minimizado y trabaja en su `.xlsm`. Es una limitación de instalar sin un catálogo de la empresa (`docs/DECISIONES.md` §13).
 - **Actualizar.** Lo que cambia en `src/` llega solo a los usuarios al volver a abrir el panel. Solo hay que repartir un instalador nuevo si cambia `manifest.xml` (cinta, permisos, URL); en ese caso sube `version` en `package.json`.
 - **Probar en local.** `npm run empaquetar` deja en `dist/sitio/` lo mismo que se publicaría.
 
@@ -122,7 +123,7 @@ gesper-panel-v0.1/
     utils/format.js          # funciones puras
   test/                      # pruebas con node:test
   scripts/                   # empaquetado para publicar (npm run empaquetar)
-  instalador/                # plantillas del instalador y de la página de descarga
+  instalador/                # plantillas del instalador, del manual y de la página de descarga
   .github/workflows/         # publicación en GitHub Pages
   assets/                    # iconos del complemento
   docs/                      # documentación del modelo GESPER y decisiones técnicas
