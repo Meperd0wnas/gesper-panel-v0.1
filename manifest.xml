@@ -7,7 +7,7 @@
   xsi:type="TaskPaneApp">
 
   <Id>C515CB72-30DB-4502-A8D7-96131E02466C</Id>
-  <Version>0.1.0</Version>
+  <Version>0.1.2</Version>
   <ProviderName>GESPER</ProviderName>
   <DefaultLocale>es-CO</DefaultLocale>
   <DisplayName DefaultValue="Panel GESPER (desarrollo)"/>

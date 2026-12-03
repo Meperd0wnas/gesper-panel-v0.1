@@ -123,8 +123,9 @@ function fechaDos(d) {
 }
 
 /**
- * ZIP con los archivos en la raíz (sin carpetas). Comprime con deflate
- * cuando reduce el tamaño. Es lo que Windows abre con «Extraer todo».
+ * ZIP (lo que Windows abre con «Extraer todo», y también un .xlsx). Las
+ * rutas van con «/» y sin barra inicial. Comprime con deflate cuando reduce
+ * el tamaño.
  *
  * @param {{nombre: string, datos: string|Uint8Array}[]} archivos
  * @param {Date} [fecha] fecha de modificación de las entradas
@@ -135,7 +136,10 @@ export function crearZip(archivos, fecha) {
   var vistos = {};
   var locales = [], centrales = [], offset = 0;
   archivos.forEach(function (a) {
-    if (!a.nombre || /[\\/]/.test(a.nombre)) throw new Error("Nombre de entrada no válido para el ZIP: «" + a.nombre + "».");
+    var partes = String(a.nombre || "").split("/");
+    if (!a.nombre || a.nombre.indexOf("\\") >= 0 || partes.some(function (p) { return p === "" || p === "." || p === ".."; })) {
+      throw new Error("Nombre de entrada no válido para el ZIP: «" + a.nombre + "».");
+    }
     if (vistos[a.nombre.toLowerCase()]) throw new Error("Entrada repetida en el ZIP: «" + a.nombre + "».");
     vistos[a.nombre.toLowerCase()] = true;
 
@@ -185,4 +189,74 @@ export function crearZip(archivos, fecha) {
   fin.writeUInt32LE(directorio.length, 12);
   fin.writeUInt32LE(offset, 16);
   return Buffer.concat(locales.concat([directorio, fin]));
+}
+
+/* ---------- Libro de activación ---------- */
+
+function escXml(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+var XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+var NS_REL = "http://schemas.openxmlformats.org/package/2006/relationships";
+var NS_MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+var NS_R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+
+/**
+ * Libro .xlsx que trae el panel incrustado como panel de tareas, con
+ * referencia al catálogo «developer» del registro. Excel no carga un
+ * complemento solo porque esté en HKCU\...\WEF\Developer: lo activa al abrir
+ * un documento que lo nombra, y el botón de la cinta dura mientras ese
+ * documento siga abierto (DECISIONES §13).
+ * office-addin-debugging hace lo mismo (generateSideloadFile en
+ * office-addin-dev-settings, plantilla ExcelWorkbookWithTaskPane.xlsx).
+ *
+ * @param {{id: string, version: string, lineas?: string[]}} opciones
+ *   `lineas`: texto de las celdas A1, A2... de la única hoja.
+ * @returns {Buffer}
+ */
+export function libroActivacion(opciones) {
+  var id = String(opciones.id || "");
+  if (!RE_GUID.test(id)) throw new Error("El Id del libro de activación no es un GUID: «" + id + "».");
+  var celdas = (opciones.lineas || []).map(function (t, i) {
+    return '<row r="' + (i + 1) + '"><c r="A' + (i + 1) + '" t="inlineStr"><is><t>' + escXml(t) + '</t></is></c></row>';
+  }).join("");
+  return crearZip([
+    { nombre: "[Content_Types].xml", datos: XML +
+      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+      '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+      '<Override PartName="/xl/webextensions/taskpanes.xml" ContentType="application/vnd.ms-office.webextensiontaskpanes+xml"/>' +
+      '<Override PartName="/xl/webextensions/webextension1.xml" ContentType="application/vnd.ms-office.webextension+xml"/>' +
+      '</Types>' },
+    { nombre: "_rels/.rels", datos: XML +
+      '<Relationships xmlns="' + NS_REL + '">' +
+      '<Relationship Id="rId1" Type="' + NS_R + '/officeDocument" Target="xl/workbook.xml"/>' +
+      '<Relationship Id="rId2" Type="http://schemas.microsoft.com/office/2011/relationships/webextensiontaskpanes" Target="xl/webextensions/taskpanes.xml"/>' +
+      '</Relationships>' },
+    { nombre: "xl/workbook.xml", datos: XML +
+      '<workbook xmlns="' + NS_MAIN + '" xmlns:r="' + NS_R + '">' +
+      '<sheets><sheet name="GESPER" sheetId="1" r:id="rId1"/></sheets></workbook>' },
+    { nombre: "xl/_rels/workbook.xml.rels", datos: XML +
+      '<Relationships xmlns="' + NS_REL + '">' +
+      '<Relationship Id="rId1" Type="' + NS_R + '/worksheet" Target="worksheets/sheet1.xml"/>' +
+      '</Relationships>' },
+    { nombre: "xl/worksheets/sheet1.xml", datos: XML +
+      '<worksheet xmlns="' + NS_MAIN + '"><sheetData>' + celdas + '</sheetData></worksheet>' },
+    { nombre: "xl/webextensions/taskpanes.xml", datos: XML +
+      '<wetp:taskpanes xmlns:wetp="http://schemas.microsoft.com/office/webextensions/taskpanes/2010/11" xmlns:r="' + NS_R + '">' +
+      '<wetp:taskpane dockstate="right" visibility="1" width="350" row="1"><wetp:webextensionref r:id="rId1"/></wetp:taskpane>' +
+      '</wetp:taskpanes>' },
+    { nombre: "xl/webextensions/_rels/taskpanes.xml.rels", datos: XML +
+      '<Relationships xmlns="' + NS_REL + '">' +
+      '<Relationship Id="rId1" Type="http://schemas.microsoft.com/office/2011/relationships/webextension" Target="webextension1.xml"/>' +
+      '</Relationships>' },
+    { nombre: "xl/webextensions/webextension1.xml", datos: XML +
+      '<we:webextension xmlns:we="http://schemas.microsoft.com/office/webextensions/webextension/2010/11" id="{' + id.toUpperCase() + '}">' +
+      '<we:reference id="' + id.toUpperCase() + '" version="' + escXml(opciones.version) + '" store="developer" storeType="Registry"/>' +
+      '<we:alternateReferences/><we:properties/><we:bindings/><we:snapshot xmlns:r="' + NS_R + '"/>' +
+      '</we:webextension>' }
+  ]);
 }

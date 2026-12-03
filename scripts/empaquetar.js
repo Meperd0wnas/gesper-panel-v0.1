@@ -5,9 +5,12 @@
  *
  *   dist/sitio/                        lo que publica GitHub Pages
  *     index.html                       página de descarga (instalador/index.html)
+ *     manual.html                      manual de instalación (instalador/manual.html)
  *     src/, assets/                    el panel, sin cambios
  *     manifest.xml                     manifiesto de producción (para TI / Microsoft 365)
- *     Panel-GESPER-instalador.zip      lo que descarga cada usuario
+ *     Panel-GESPER-instalador.zip      lo que descarga cada usuario (instalador,
+ *                                      desinstalador, manifiesto, libro de
+ *                                      activación y manual)
  *
  * Uso:   npm run empaquetar
  *        node scripts/empaquetar.js --verificar-url <url>
@@ -17,7 +20,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { manifiestoProduccion, normalizarUrlBase, rellenarPlantilla, aCrlf, crearZip } from "./publicacion.js";
+import { manifiestoProduccion, normalizarUrlBase, rellenarPlantilla, aCrlf, crearZip, libroActivacion } from "./publicacion.js";
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.join(RAIZ, "dist");
@@ -25,6 +28,8 @@ const SITIO = path.join(DIST, "sitio");
 const NOMBRE_ZIP = "Panel-GESPER-instalador.zip";
 const INSTALADOR = "Instalar Panel GESPER.cmd";
 const DESINSTALADOR = "Desinstalar Panel GESPER.cmd";
+const ACTIVACION = "Activar Panel GESPER.xlsx";
+const MANUAL = "Manual del Panel GESPER.html";
 
 function leer(rel) { return fs.readFileSync(path.join(RAIZ, rel), "utf8"); }
 
@@ -57,14 +62,33 @@ try {
   }
 
   var manifiesto = manifiestoProduccion(leer("manifest.xml"), { urlBase: urlBase, id: pub.idManifiesto, version: pkg.version });
-  var valores = { ID: pub.idManifiesto.toUpperCase(), VERSION: pkg.version, URL: urlBase, ZIP: NOMBRE_ZIP };
+  var valores = { ID: pub.idManifiesto.toUpperCase(), VERSION: pkg.version, URL: urlBase, ZIP: NOMBRE_ZIP, ACTIVACION: ACTIVACION };
+  // El manual viaja dentro del ZIP: un solo archivo, con el logo incrustado.
+  var manual = rellenarPlantilla(leer("instalador/manual.html"), Object.assign({
+    LOGO: "data:image/png;base64," + fs.readFileSync(path.join(RAIZ, "assets/logo-mark.png")).toString("base64")
+  }, valores));
+
+  // Lo abre el instalador: Excel activa el panel al abrir un libro que lo trae incrustado (DECISIONES §13).
+  var libro = libroActivacion({
+    id: pub.idManifiesto, version: pkg.version,
+    lineas: [
+      "Panel GESPER " + pkg.version,
+      "Este libro mantiene activo el panel. NO LO CIERRES mientras trabajas: minimízalo.",
+      "",
+      "1. Si arriba ves la barra amarilla «Vista protegida», pulsa «Habilitar edición». El panel se abre a la derecha.",
+      "2. Abre tu libro GESPER (.xlsm) como siempre.",
+      "3. En tu libro GESPER, pulsa «Panel GESPER» en la ficha Inicio.",
+      "",
+      "Al terminar, cierra este libro sin guardar."
+    ]
+  });
 
   var zip = crearZip([
     { nombre: INSTALADOR, datos: cmd("instalador/" + INSTALADOR, valores) },
     { nombre: DESINSTALADOR, datos: cmd("instalador/" + DESINSTALADOR, valores) },
     { nombre: "manifest.xml", datos: manifiesto },
-    // BOM: el Bloc de notas de Windows 10 anterior a 1903 no reconoce UTF-8 sin él.
-    { nombre: "LEEME.txt", datos: "﻿" + aCrlf(rellenarPlantilla(leer("instalador/LEEME.txt"), valores)) }
+    { nombre: ACTIVACION, datos: libro },
+    { nombre: MANUAL, datos: manual }
   ]);
   var pagina = rellenarPlantilla(leer("instalador/index.html"), valores);
 
@@ -74,6 +98,7 @@ try {
   fs.cpSync(path.join(RAIZ, "assets"), path.join(SITIO, "assets"), { recursive: true });
   fs.writeFileSync(path.join(SITIO, "manifest.xml"), manifiesto);
   fs.writeFileSync(path.join(SITIO, "index.html"), pagina);
+  fs.writeFileSync(path.join(SITIO, "manual.html"), manual);
   fs.writeFileSync(path.join(SITIO, NOMBRE_ZIP), zip);
 } catch (e) {
   fallar(e && e.message ? e.message : String(e));

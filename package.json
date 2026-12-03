@@ -1,6 +1,6 @@
 {
   "name": "gesper-panel",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "Panel GESPER — complemento de Excel para el modelo de gestion de perdidas de agua",
   "private": true,
   "type": "module",

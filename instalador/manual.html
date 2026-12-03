@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual del Panel GESPER</title>
+<meta name="robots" content="noindex">
+<!-- Plantilla: instalador/manual.html. La rellena scripts/empaquetar.js. Viaja dentro del ZIP, así que
+     no puede depender de otros archivos: estilos en línea y logo incrustado. Colores de src/styles/tokens.css. -->
+<style>
+  :root{--azul:#063F5C;--naranja:#FD8916;--tinta:#1A2320;--texto:#3D4A46;--suave:#5F6E6A;--borde:#D2DCD9;--fondo:#F5F5F7}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--fondo);color:var(--tinta);font-family:"Segoe UI",system-ui,sans-serif;font-size:16px;line-height:1.55}
+  .barra{height:4px;background:linear-gradient(90deg,var(--azul),var(--naranja))}
+  main{max-width:720px;margin:0 auto;padding:32px 16px 64px}
+  .marca{display:flex;align-items:center;gap:10px;margin-bottom:20px;color:var(--suave);font-size:14px}
+  .marca img{width:28px;height:28px}
+  .marca b{color:var(--tinta);font-size:17px}
+  .marca span{margin-left:auto}
+  h1{font-size:28px;line-height:1.2;margin:0 0 8px}
+  h2{font-size:21px;margin:44px 0 4px}
+  h3{font-size:17px;margin:0 0 4px}
+  p{margin:0 0 10px;color:var(--texto)}
+  a{color:var(--azul)}
+  ul{margin:0 0 10px;padding-left:22px;color:var(--texto)}
+  li{margin-bottom:4px}
+  .indice{background:#fff;border:1px solid var(--borde);border-radius:8px;padding:14px 18px;margin:20px 0}
+  .indice a{display:block;padding:3px 0}
+  .paso{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;background:#fff;border:1px solid var(--borde);border-radius:8px;padding:18px;margin:12px 0;break-inside:avoid}
+  .num{width:36px;height:36px;border-radius:50%;background:var(--azul);color:#fff;font-weight:600;display:grid;place-items:center}
+  .paso p:last-child,.paso ul:last-child{margin-bottom:0}
+  .ojo{background:#FCF0DA;border-left:4px solid #96650D;border-radius:4px;padding:10px 14px;margin:12px 0;color:var(--tinta)}
+  .dibujo{border:1px solid var(--borde);border-radius:6px;overflow:hidden;margin:12px 0 2px;font-size:13.5px;background:#fff}
+  .pie{font-size:12.5px;color:var(--suave);margin:0 0 10px}
+  .carpeta div{display:flex;justify-content:space-between;gap:12px;padding:6px 12px;color:var(--suave)}
+  .carpeta div.si{background:#E6ECEF;color:var(--tinta);font-weight:600}
+  .consola{background:#111;color:#eee;font-family:Consolas,monospace;padding:12px;white-space:pre-wrap;font-size:13px;line-height:1.45}
+  .vp{background:#FFF4B8;padding:9px 12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+  .vp span{border:1px solid #8a8a8a;background:#fff;padding:2px 10px;font-weight:600}
+  .cinta{display:flex;align-items:stretch}
+  .cinta div{padding:10px 14px;border-right:1px solid var(--borde);color:#8b9793;text-align:center;flex:1}
+  .cinta div.si{color:var(--tinta);border:2px solid var(--naranja);font-weight:600;flex:0 0 auto}
+  .cinta div.si img{display:block;width:26px;height:26px;margin:0 auto 4px}
+  details{background:#fff;border:1px solid var(--borde);border-radius:8px;padding:12px 16px;margin:8px 0}
+  summary{cursor:pointer;font-weight:600}
+  details p,details ul{margin-top:8px}
+  code{font-family:Consolas,monospace;font-size:14px;background:#E8EEEC;padding:1px 5px;border-radius:3px;word-break:break-word}
+  @media print{body{background:#fff;font-size:12pt}main{max-width:none;padding:0}h2{break-after:avoid}}
+</style>
+</head>
+<body>
+<div class="barra"></div>
+<main>
+  <div class="marca"><img src="{{LOGO}}" alt=""><b>GESPER</b><span>Versión {{VERSION}}</span></div>
+
+  <h1>Manual del Panel GESPER</h1>
+  <p>El Panel GESPER es un complemento que se abre dentro de Excel, a la derecha de tu libro GESPER. Se instala una sola vez, en unos cinco minutos.</p>
+
+  <div class="indice">
+    <a href="#instalar">Instalar el panel (una sola vez)</a>
+    <a href="#usar">Usar el panel cada día</a>
+    <a href="#fallas">Si algo falla</a>
+    <a href="#quitar">Actualizar o quitar el panel</a>
+  </div>
+
+  <p><b>Necesitas:</b> Windows, Excel instalado en el equipo (no el del navegador) e internet. No hacen falta permisos de administrador.</p>
+
+  <h2 id="instalar">Instalar el panel (una sola vez)</h2>
+
+  <div class="paso"><div class="num">1</div><div>
+    <h3>Descarga el instalador</h3>
+    <p>Entra a <a href="{{URL}}">{{URL}}</a> y pulsa <b>Descargar el instalador</b>. El archivo <b>{{ZIP}}</b> queda en tu carpeta Descargas.</p>
+  </div></div>
+
+  <div class="paso"><div class="num">2</div><div>
+    <h3>Descomprime el archivo</h3>
+    <p>En Descargas, haz clic derecho sobre <b>{{ZIP}}</b>, elige <b>Extraer todo…</b> y pulsa <b>Extraer</b>. Se abre una carpeta con cinco archivos.</p>
+    <p>No te saltes este paso: el instalador no funciona desde dentro del ZIP.</p>
+  </div></div>
+
+  <div class="paso"><div class="num">3</div><div>
+    <h3>Cierra Excel</h3>
+    <p>Guarda tu trabajo y cierra todas las ventanas de Excel.</p>
+  </div></div>
+
+  <div class="paso"><div class="num">4</div><div>
+    <h3>Ejecuta el instalador</h3>
+    <p>En la carpeta que extrajiste, haz doble clic en <b>Instalar Panel GESPER</b>.</p>
+    <div class="dibujo carpeta">
+      <div><span>Activar Panel GESPER</span><span>Hoja de cálculo</span></div>
+      <div><span>Desinstalar Panel GESPER</span><span>Script de comandos</span></div>
+      <div class="si"><span>Instalar Panel GESPER</span><span>← este</span></div>
+      <div><span>manifest</span><span>Archivo XML</span></div>
+      <div><span>Manual del Panel GESPER</span><span>Documento HTML</span></div>
+    </div>
+    <p class="pie">Esquema de la carpeta. En tu equipo los iconos y los tipos de archivo pueden verse distintos.</p>
+    <p>Windows puede mostrar un aviso, porque el archivo viene de internet:</p>
+    <ul>
+      <li>Si dice que no se puede comprobar el editor, pulsa <b>Ejecutar</b>.</li>
+      <li>Si dice «Windows protegió su PC», pulsa <b>Más información</b> y después <b>Ejecutar de todas formas</b>.</li>
+    </ul>
+    <p>Se abre una ventana negra. Cuando termina, dice <b>LISTO</b> y Excel se abre solo.</p>
+    <div class="dibujo consola">[1 de 3] Panel registrado en Excel.
+[2 de 3] Acceso directo "Panel GESPER" creado en el escritorio.
+[3 de 3] Abriendo Excel con el libro de activacion...
+
+LISTO.</div>
+  </div></div>
+
+  <div class="paso"><div class="num">5</div><div>
+    <h3>Habilita la edición</h3>
+    <p>Excel abre un libro llamado <b>Activar Panel GESPER</b>. Si arriba aparece una barra amarilla, pulsa <b>Habilitar edición</b>. Sin eso, el panel no se abre.</p>
+    <div class="dibujo vp"><b>VISTA PROTEGIDA</b> Los archivos de Internet pueden contener virus… <span>Habilitar edición</span></div>
+    <p class="pie">Esquema de la barra amarilla.</p>
+    <p>El panel aparece a la derecha y dice «Este libro no es un modelo GESPER». Es lo esperado: el panel ya funciona y falta abrir tu libro.</p>
+  </div></div>
+
+  <div class="paso"><div class="num">6</div><div>
+    <h3>Cierra la ventana negra</h3>
+    <p>Vuelve a ella y pulsa cualquier tecla. En tu escritorio queda el acceso directo <b>Panel GESPER</b>, que vas a usar cada día. Ahora sigue en el paso 2 de la sección siguiente.</p>
+  </div></div>
+
+  <h2 id="usar">Usar el panel cada día</h2>
+
+  <div class="paso"><div class="num">1</div><div>
+    <h3>Abre «Panel GESPER» desde el escritorio</h3>
+    <p>Se abre Excel con el libro <b>Activar Panel GESPER</b>. Si aparece la barra amarilla, pulsa <b>Habilitar edición</b>.</p>
+  </div></div>
+
+  <div class="paso"><div class="num">2</div><div>
+    <h3>Minimiza ese libro, sin cerrarlo</h3>
+    <p>Mientras esté abierto, Excel muestra el botón del panel. Si lo cierras, el botón desaparece.</p>
+  </div></div>
+
+  <div class="paso"><div class="num">3</div><div>
+    <h3>Abre tu libro GESPER y pulsa «Panel GESPER»</h3>
+    <p>Abre tu archivo <b>.xlsm</b> como siempre. El botón está en la ficha <b>Inicio</b>, al final de la cinta, a la derecha.</p>
+    <div class="dibujo cinta"><div>Fuente</div><div>Número</div><div>Celdas</div><div class="si"><img src="{{LOGO}}" alt="">Panel GESPER</div></div>
+    <p class="pie">Esquema de la ficha Inicio.</p>
+  </div></div>
+
+  <div class="paso"><div class="num">4</div><div>
+    <h3>Al terminar, guarda tu libro GESPER y cierra todo</h3>
+    <p>Si Excel pregunta si quieres guardar los cambios de <b>Activar Panel GESPER</b>, elige <b>No guardar</b>.</p>
+  </div></div>
+
+  <div class="ojo"><b>Trabaja sobre una copia de tu libro GESPER.</b> El panel escribe en las celdas del libro cuando guardas un formulario o cargas un anexo. Nunca escribe sobre una celda con fórmula.</div>
+
+  <h2 id="fallas">Si algo falla</h2>
+
+  <details open><summary>No aparece el botón «Panel GESPER»</summary>
+    <ul>
+      <li>Comprueba que el libro <b>Activar Panel GESPER</b> sigue abierto. Si no, ábrelo con el acceso directo del escritorio.</li>
+      <li>Si ese libro muestra la barra amarilla, pulsa <b>Habilitar edición</b>.</li>
+      <li>Si sigue sin aparecer, cierra todas las ventanas de Excel y empieza otra vez por el acceso directo.</li>
+    </ul>
+  </details>
+
+  <details open><summary>El panel dice «Este libro no es un modelo GESPER»</summary>
+    <p>Estás viendo el panel del libro de activación. Pasa a la ventana de tu libro GESPER y pulsa ahí <b>Panel GESPER</b>.</p>
+  </details>
+
+  <details open><summary>El panel sale en blanco o no carga</summary>
+    <p>Abre esta dirección en el navegador: <a href="{{URL}}src/taskpane.html">{{URL}}src/taskpane.html</a></p>
+    <ul>
+      <li>Si dice «Este panel solo funciona dentro de Excel», la conexión está bien. Cierra Excel y vuelve a empezar.</li>
+      <li>Si la página no abre, no hay internet o la red de tu empresa bloquea el sitio. Pide a TI que lo permita.</li>
+    </ul>
+  </details>
+
+  <details open><summary>Los números del panel no coinciden con el libro</summary>
+    <p>Pulsa <b>Actualizar</b>, arriba a la derecha del panel. El panel no se entera solo de los cambios que haces en las celdas.</p>
+  </details>
+
+  <details open><summary>El acceso directo no está en el escritorio</summary>
+    <p>Pulsa <b>Windows + R</b>, escribe <code>%LOCALAPPDATA%\GESPER</code> y pulsa <b>Aceptar</b>. Abre el archivo <b>Activar Panel GESPER</b> que está en esa carpeta.</p>
+  </details>
+
+  <details open><summary>El instalador dice que el panel NO quedó instalado</summary>
+    <p>Lee el motivo en la ventana negra. Si dice que faltan archivos, repite el paso 2 de la instalación. Si dice que Windows no dejó registrar el panel, muéstrale ese mensaje a TI.</p>
+  </details>
+
+  <h2 id="quitar">Actualizar o quitar el panel</h2>
+  <p><b>Actualizar:</b> las mejoras llegan solas la próxima vez que abras el panel. Solo si te envían un instalador nuevo, repite la instalación; no hace falta quitar antes la versión anterior.</p>
+  <p><b>Quitar:</b> cierra Excel y haz doble clic en <b>Desinstalar Panel GESPER</b>, en la misma carpeta del instalador. Si ya la borraste, descarga el instalador otra vez. Tus libros GESPER no se tocan.</p>
+</main>
+</body>
+</html>
